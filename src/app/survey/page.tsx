@@ -11,7 +11,8 @@ export default async function Survey() {
     const states = await fetchSurveyStates(voterId);
 
     return (
-        <div className="h-full grid grid-rows-[auto_1fr] overflow-y-hidden px-4">
+        // 列幅を minmax(0,1fr) にして、中身の最小幅で画面より広がらないようにする
+        <div className="h-full grid grid-rows-[auto_1fr] grid-cols-[minmax(0,1fr)] overflow-y-hidden px-4">
             <div className="pb-4 md:pt-0 md:flex justify-between items-center">
                 <h1 className="inline-block text-[42px] md:text-[64px] before:content-['#'] before:mr-[4px] pr-4 font-bold after:block after:w-14 after:h-1 after:mt-1 after:rounded-full after:bg-primary-strong">
                     Survey

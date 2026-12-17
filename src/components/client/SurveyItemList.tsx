@@ -46,7 +46,7 @@ function SurveyItem({ item, initial }: { item: Souvenir; initial: SurveyItemStat
     const total = optimistic.tally.good + optimistic.tally.bad;
 
     return (
-        <li className="flex flex-col p-2 md:p-3 rounded-md border-2 border-primary/60 bg-surface/60 text-foreground">
+        <li className="min-w-0 flex flex-col p-2 md:p-3 rounded-md border-2 border-primary/60 bg-surface/60 text-foreground">
             {/* 画像は白フチ付きの透過ステッカー。明るいテーマでもフチが見えるよう影を落とす */}
             <div className="aspect-square relative">
                 <Image
@@ -126,7 +126,7 @@ function VoteButton({
             disabled={disabled}
             onClick={onClick}
             className={clsx(
-                "flex items-center justify-center gap-1.5 py-1.5 rounded border-2 cursor-pointer transition-colors font-mono text-sm",
+                "min-w-0 flex items-center justify-center gap-1 sm:gap-1.5 py-1.5 rounded border-2 cursor-pointer transition-colors font-mono text-sm",
                 selected
                     ? "bg-primary border-primary-ink font-bold"
                     : "border-primary/60 hover:border-primary-strong hover:bg-primary-soft/40",
@@ -134,7 +134,8 @@ function VoteButton({
             )}
         >
             <span aria-hidden>{emoji}</span>
-            <span>{label}</span>
+            {/* 狭い画面では絵文字と数だけにする (読み上げでは label を読む) */}
+            <span className="max-sm:sr-only">{label}</span>
             <span className="tabular-nums">{count}</span>
         </button>
     );
