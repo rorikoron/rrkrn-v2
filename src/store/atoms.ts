@@ -1,5 +1,5 @@
 import { atom } from "jotai";
-type ExistLink = "home" | "about" | "archive" | "booth" | "contact"
+type ExistLink = "home" | "about" | "archive" | "booth" | "survey" | "contact"
 
 
 const isHeaderOpenAtom = atom<boolean>(false);
