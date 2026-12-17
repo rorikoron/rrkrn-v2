@@ -11,7 +11,7 @@ const explanations: Record<ExistLink, string> = {
     about: "自分語りゾーンです。",
     archive: "フレンドとの写真。\nまたはフレンドの写真。",
     booth: "Boothの商品一覧です。\nよかったら見てってね。",
-    survey: "商品の満足度アンケート。\ngood か bad で教えてね。",
+    survey: "お土産の満足度アンケート。\ngood か bad で教えてね。",
     contact: "お問い合わせはここから。\nすぐ返します",
 };
 const UNKNOWN_EXPLANATION = "このメッセージが　みれるのは　おかしいよ🍄\nみえたら　おしえてね";

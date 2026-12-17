@@ -2,6 +2,7 @@
 
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { cookies, headers } from "next/headers";
+import { findSouvenir } from "@/data/souvenirs";
 import {
     choiceFromValue,
     MAX_VOTES_PER_IP,
@@ -22,7 +23,8 @@ const VOTER_ID_PATTERN = /^[0-9a-f-]{36}$/;
 /** 自分の票を choice にする。null なら取り消す。1人1商品1票 (主キーで保証) */
 export async function castVote(itemId: unknown, choice: VoteChoice | null): Promise<VoteResult> {
     const parsedChoice = parseChoice(choice);
-    if (typeof itemId !== "string" || !itemId || itemId.length > 64 || parsedChoice === undefined) {
+    // 一覧にあるお土産にだけ入れられる
+    if (typeof itemId !== "string" || !findSouvenir(itemId) || parsedChoice === undefined) {
         return { ok: false, message: "うまく受け取れませんでした" };
     }
 
@@ -37,12 +39,11 @@ export async function castVote(itemId: unknown, choice: VoteChoice | null): Prom
                   .prepare(`DELETE FROM survey_votes WHERE item_id = ?1 AND voter_id = ?2`)
                   .bind(itemId, voterId)
             : db
-                  // 実在する商品にだけ入れる。cookie を作り直して何度も入れる人は、同じ回線から MAX_VOTES_PER_IP 票までで止める
+                  // cookie を作り直して何度も入れる人は、同じ回線から MAX_VOTES_PER_IP 票までで止める
                   .prepare(
                       `INSERT INTO survey_votes (item_id, voter_id, vote, ip_hash, updated_at)
                        SELECT ?1, ?2, ?3, ?4, ?5
-                       WHERE EXISTS (SELECT 1 FROM booth_items WHERE id = ?1)
-                         AND (SELECT COUNT(*) FROM survey_votes
+                       WHERE (SELECT COUNT(*) FROM survey_votes
                               WHERE item_id = ?1 AND ip_hash = ?4 AND voter_id != ?2) < ?6
                        ON CONFLICT (item_id, voter_id)
                        DO UPDATE SET vote = excluded.vote, updated_at = excluded.updated_at`

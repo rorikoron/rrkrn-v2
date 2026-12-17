@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import clsx from "clsx";
-import fetchBoothItems from "@/data/fetchBoothItems";
+import { SOUVENIRS } from "@/data/souvenirs";
 import fetchSurveyStates from "@/data/fetchSurveyStates";
 import SurveyItemList from "@/components/client/SurveyItemList";
 import { VOTER_COOKIE } from "@/lib/survey";
@@ -8,7 +8,7 @@ import { VOTER_COOKIE } from "@/lib/survey";
 // 自分の票は cookie で見分けるので、リクエストごとに描画する (cookies() を読むと自動でそうなる)
 export default async function Survey() {
     const voterId = (await cookies()).get(VOTER_COOKIE)?.value ?? null;
-    const [items, states] = await Promise.all([fetchBoothItems(), fetchSurveyStates(voterId)]);
+    const states = await fetchSurveyStates(voterId);
 
     return (
         <div className="h-full grid grid-rows-[auto_1fr] overflow-y-hidden px-4">
@@ -22,16 +22,16 @@ export default async function Survey() {
                         "md:mt-4 md:py-4 md:border-l-3 md:pl-[30px]"
                     )}
                 >
-                    <span className="block">使ってみてどうだった？</span>
-                    <span className="block">1つの商品に1人1票。もう一度押すと取り消せます</span>
+                    <span className="block">お土産、どうだった？</span>
+                    <span className="block">1つのお土産に1人1票。もう一度押すと取り消せます</span>
                 </p>
             </div>
 
             <div className="h-full pt-2 pb-8 pr-3 md:pr-4 overflow-y-auto">
-                {items.length === 0 ? (
-                    <p className="font-mono">&gt; 商品を読み込めませんでした。時間をおいて開き直してください</p>
+                {SOUVENIRS.length === 0 ? (
+                    <p className="font-mono">&gt; まだお土産がありません。準備中です</p>
                 ) : (
-                    <SurveyItemList items={items} states={states} />
+                    <SurveyItemList items={SOUVENIRS} states={states} />
                 )}
             </div>
         </div>

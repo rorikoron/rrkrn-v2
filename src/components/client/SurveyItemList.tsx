@@ -1,12 +1,10 @@
 "use client";
 import clsx from "clsx";
 import Image from "next/image";
-import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { castVote } from "@/app/survey/actions";
-import { ItemInterface } from "@/store/booth";
+import type { Souvenir } from "@/data/souvenirs";
 import { applyVote, goodRatio, SurveyItemState, toggleChoice, type VoteChoice } from "@/lib/survey";
-import { boothImageUrl } from "@/util";
 
 const EMPTY_STATE: SurveyItemState = { tally: { good: 0, bad: 0 }, mine: null };
 
@@ -14,7 +12,7 @@ export default function SurveyItemList({
     items,
     states,
 }: {
-    items: ItemInterface[];
+    items: Souvenir[];
     states: Record<string, SurveyItemState>;
 }) {
     return (
@@ -26,7 +24,7 @@ export default function SurveyItemList({
     );
 }
 
-function SurveyItem({ item, initial }: { item: ItemInterface; initial: SurveyItemState }) {
+function SurveyItem({ item, initial }: { item: Souvenir; initial: SurveyItemState }) {
     // サーバーが返した最新の状態。押した直後は useOptimistic で先に画面へ出し、返事が来たら置き換える
     const [state, setState] = useState(initial);
     const [optimistic, setOptimistic] = useOptimistic(state, applyVote);
@@ -44,31 +42,22 @@ function SurveyItem({ item, initial }: { item: ItemInterface; initial: SurveyIte
         });
     };
 
-    const thumbnail = item.pics[0];
     const ratio = goodRatio(optimistic.tally);
     const total = optimistic.tally.good + optimistic.tally.bad;
 
     return (
         <li className="flex flex-col p-2 md:p-3 rounded-md border-2 border-primary/60 bg-surface/60 text-foreground">
-            <Link
-                href={"/booth/" + item.id}
-                prefetch={false}
-                className="group flex flex-col rounded hover:bg-primary-soft/40 transition-colors"
-            >
-                <div className="aspect-square relative overflow-hidden rounded-sm bg-primary/30">
-                    {thumbnail && (
-                        <Image
-                            src={boothImageUrl(thumbnail)}
-                            // 名前がすぐ後ろにあるので読み上げが重複しないよう空にする
-                            alt=""
-                            fill
-                            className="object-cover group-hover:scale-105 transition-transform"
-                            unoptimized
-                        />
-                    )}
-                </div>
-                <h2 className="font-bold mx-1 mt-3 md:text-lg line-clamp-2">{item.name}</h2>
-            </Link>
+            <div className="aspect-square relative overflow-hidden rounded-sm bg-primary/30">
+                <Image
+                    src={item.image}
+                    // 名前がすぐ後ろにあるので読み上げが重複しないよう空にする
+                    alt=""
+                    fill
+                    className="object-cover"
+                    unoptimized
+                />
+            </div>
+            <h2 className="font-bold mx-1 mt-3 md:text-lg line-clamp-2">{item.name}</h2>
 
             {/* 満足度のバー。good の割合 */}
             <div className="mt-auto pt-3">
