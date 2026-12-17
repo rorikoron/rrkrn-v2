@@ -10,8 +10,14 @@ export interface Souvenir {
 }
 
 export const SOUVENIRS: Souvenir[] = [
-    // 例:
-    // { id: "matcha-cookie", name: "抹茶クッキー", image: "/survey/matcha-cookie.webp" },
+    { id: "taro-pie", name: "タロイモパイ", image: "/survey/taro-pie.webp" },
+    { id: "nougat", name: "ヌガー", image: "/survey/nougat.webp" },
+    { id: "pineapple-cake", name: "パイナップルケーキ", image: "/survey/pineapple-cake.webp" },
+    { id: "sesame-crunch", name: "ゴマクッキー（サクサク）", image: "/survey/sesame-crunch.webp" },
+    { id: "sesame-paste", name: "ゴマペースト（ぬちゃぬちゃ）", image: "/survey/sesame-paste.webp" },
+    { id: "sun-cake", name: "太陽餅", image: "/survey/sun-cake.webp" },
+    { id: "peanut-cookie", name: "ピーナッツクッキー", image: "/survey/peanut-cookie.webp" },
+    { id: "garlic-beans", name: "にんにく豆", image: "/survey/garlic-beans.webp" },
 ];
 
 export function findSouvenir(id: string): Souvenir | undefined {

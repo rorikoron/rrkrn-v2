@@ -47,13 +47,14 @@ function SurveyItem({ item, initial }: { item: Souvenir; initial: SurveyItemStat
 
     return (
         <li className="flex flex-col p-2 md:p-3 rounded-md border-2 border-primary/60 bg-surface/60 text-foreground">
-            <div className="aspect-square relative overflow-hidden rounded-sm bg-primary/30">
+            {/* 画像は白フチ付きの透過ステッカー。明るいテーマでもフチが見えるよう影を落とす */}
+            <div className="aspect-square relative">
                 <Image
                     src={item.image}
                     // 名前がすぐ後ろにあるので読み上げが重複しないよう空にする
                     alt=""
                     fill
-                    className="object-cover"
+                    className="object-contain drop-shadow-[0_2px_4px_rgb(0_0_0/0.25)]"
                     unoptimized
                 />
             </div>
