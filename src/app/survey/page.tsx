@@ -23,8 +23,8 @@ export default async function Survey() {
                         "md:mt-4 md:py-4 md:border-l-3 md:pl-[30px]"
                     )}
                 >
-                    <span className="block">お土産、どうだった？</span>
-                    <span className="block">y か n で答えてね。1つにつき1人1票、押し直すと取り消せます</span>
+                    <span className="block">お土産についておしえてー！</span>
+                    <span className="block">次の参考にするよ</span>
                 </p>
             </div>
 
