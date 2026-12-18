@@ -40,10 +40,12 @@ export default function BoothItem({
 
     // 一覧/詳細の両方に居るアイテムは同名でペアになり、位置だけ動く。
     // 遷移元/遷移先のアイテムはサイズも変わるので、専用のクラスで扱う
-    const share = nav.from === id || nav.to === id ? "booth-card" : "booth-item";
-    // カードの中の画像・名前・値段。booth-card はウィンドウ枠の見た目 (枠線・スナップショット非表示) を持つので、
-    // 中身には付けず、動きのタイミングだけ揃えた別のクラスにする
-    const partShare = share === "booth-card" ? "booth-card-part" : "booth-item";
+    // クラスは遷移後に表示される側のものが使われるので、ここで付けるのは詳細から戻る (縮む) ときのもの。
+    // 開くときのクラスは BoothItemCard が付ける
+    const isNavTarget = nav.from === id || nav.to === id;
+    const share = isNavTarget ? "booth-card-close" : "booth-item";
+    const pictureShare = isNavTarget ? "booth-picture-close" : "booth-item";
+    const textShare = isNavTarget ? "booth-text" : "booth-item";
 
     return (
         <ViewTransition
@@ -74,7 +76,7 @@ export default function BoothItem({
                         compact && "w-14 md:w-16 shrink-0"
                     )}
                 >
-                    <ViewTransition name={"item-picture-" + id} share={partShare}>
+                    <ViewTransition name={"item-picture-" + id} share={pictureShare}>
                         <div className={clsx("aspect-square relative")}>
                             {thumbnail && (
                                 <Image
@@ -104,7 +106,7 @@ export default function BoothItem({
                 </div>
 
                 <div className="flex-1 flex flex-col min-w-0">
-                    <ViewTransition name={"item-name-" + id} share={partShare}>
+                    <ViewTransition name={"item-name-" + id} share={textShare}>
                         <div
                             className={clsx(
                                 "font-bold",
@@ -119,7 +121,7 @@ export default function BoothItem({
                             <span className="line-clamp-1">{name}</span>
                         </div>
                     </ViewTransition>
-                    <ViewTransition name={"item-price-" + id} share={partShare}>
+                    <ViewTransition name={"item-price-" + id} share={textShare}>
                         <span
                             className={clsx(
                                 "self-end rounded block text-right",

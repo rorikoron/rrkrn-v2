@@ -226,35 +226,151 @@ body {
 
 
 /* ---- booth: 一覧 <-> 詳細のView Transition ---- */
-/* 選んだカード(共有要素) = ウィンドウ。
-   一覧のカード <-> 詳細の最大化された枠 の間で、ウィンドウが最大化/最小化するように見せる。
-   スナップショットを拡大すると枠線や文字が引き伸ばされるので、スナップショットは隠し、
-   サイズが補間されるgroup自身に枠と背景を描く。画像/名前は別の共有要素として上を飛ぶ */
-::view-transition-group(.booth-card) {
+/* 重なり順はDOM順に任せず固定する: ウィンドウ < その他のカード < 選んだカードの画像・文字 */
+::view-transition-group(.booth-card-open),
+::view-transition-group(.booth-card-close),
+::view-transition-group(.booth-picture-open),
+::view-transition-group(.booth-picture-close),
+::view-transition-group(.booth-text),
+::view-transition-group(.booth-item) {
   animation-duration: 0.45s;
   animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
-  box-sizing: border-box;
-  border: 2px solid var(--primary-strong);
+  z-index: 2;
+}
+
+/* 選んだカード = ウィンドウ。一覧のカード <-> 詳細ページ全体 の間で最大化/最小化する。
+   スナップショットを拡大すると枠線や文字が引き伸ばされるので、枠はサイズが補間されるgroup自身に描き、
+   詳細の中身は原寸のまま左上に固定して、枠の大きさで切り抜く */
+::view-transition-group(.booth-card-open),
+::view-transition-group(.booth-card-close) {
+  z-index: 1;
+  overflow: clip;
+  outline: 2px solid var(--primary-strong);
+  outline-offset: -2px;
   border-radius: 0.375rem;
   background: var(--background);
 }
 
-::view-transition-old(.booth-card),
-::view-transition-new(.booth-card) {
+::view-transition-old(.booth-card-open),
+::view-transition-new(.booth-card-open),
+::view-transition-old(.booth-card-close),
+::view-transition-new(.booth-card-close) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: top left;
+  mix-blend-mode: normal;
+}
+
+/* 一覧のカード側は枠線しか残らない (中身は別の共有要素) ので出さない */
+::view-transition-old(.booth-card-open),
+::view-transition-new(.booth-card-close) {
   animation: none;
   opacity: 0;
 }
 
-/* 選んだカードの中身 (画像・名前・値段)。枠と同じタイミングで、普通に位置とサイズを変える */
-::view-transition-group(.booth-card-part) {
-  animation-duration: 0.45s;
-  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+::view-transition-new(.booth-card-open) {
+  animation: booth_fade_in 0.25s ease-out both;
 }
 
-/* 一覧/詳細の両方に居るその他のカードは、消えずにそのまま位置を変える */
-::view-transition-group(.booth-item) {
-  animation-duration: 0.45s;
-  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+::view-transition-old(.booth-card-close) {
+  animation: booth_fade_out 0.2s ease-out both;
+}
+
+/* 選んだカードの画像・名前・値段は、ウィンドウの上を飛ぶ */
+::view-transition-group(.booth-picture-open),
+::view-transition-group(.booth-picture-close),
+::view-transition-group(.booth-text) {
+  z-index: 3;
+}
+
+/* 詳細の画像は余白付き (object-contain)、一覧は正方形。余白側を cover、正方形側を contain にすると、
+   枠の縦横比が変わる途中でも2枚の絵がぴったり重なる */
+::view-transition-old(.booth-picture-open),
+::view-transition-new(.booth-picture-open),
+::view-transition-old(.booth-picture-close),
+::view-transition-new(.booth-picture-close) {
+  width: 100%;
+  height: 100%;
+}
+
+::view-transition-old(.booth-picture-open),
+::view-transition-new(.booth-picture-close) {
+  object-fit: contain;
+}
+
+::view-transition-new(.booth-picture-open),
+::view-transition-old(.booth-picture-close) {
+  object-fit: cover;
+}
+
+/* 太さや折り返しが違う文字が二重に見えないよう、消えきってから次を出す */
+::view-transition-old(.booth-text) {
+  animation: booth_fade_out 0.1s ease-out both;
+}
+
+::view-transition-new(.booth-text) {
+  animation: booth_fade_in 0.2s ease-out 0.1s both;
+}
+
+/* 選ばなかったカードや見出しは、広がるウィンドウの下でフェードアウトする */
+::view-transition-group(.booth-list) {
+  z-index: 0;
+}
+
+::view-transition-old(.booth-list) {
+  animation: booth_fade_out 0.2s ease-out both;
+}
+
+/* 画像の左右ボタン。画像が着地するころに出し、戻るときは先に消す */
+.booth-picture-nav {
+  view-transition-name: booth-picture-nav;
+}
+
+::view-transition-group(booth-picture-nav) {
+  z-index: 4;
+}
+
+::view-transition-old(booth-picture-nav) {
+  animation: booth_fade_out 0.08s ease-out both;
+}
+
+::view-transition-new(booth-picture-nav) {
+  animation: booth_fade_in 0.2s ease-out 0.25s both;
+}
+
+/* 詳細の画像パネルの白いドット (dot-grid-white)。濃い右下から左上へ、波が通った順に現れる。
+   マスクは「先の波 ∩ (小さい点 ∪ (元の大きさの点 ∩ 後の波))」で、
+   まず小さい点が出て、少し遅れて元の大きさに膨らむ */
+@property --dot-wave {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 115%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dot-wave::before {
+    mask-image:
+      linear-gradient(325deg, #000 calc(var(--dot-wave) - 15%), transparent var(--dot-wave)),
+      radial-gradient(#000 0.9px, transparent 1.4px),
+      radial-gradient(#000 2.4px, transparent 2.9px),
+      linear-gradient(325deg, #000 calc(var(--dot-wave) - 40%), transparent calc(var(--dot-wave) - 15%));
+    mask-size: auto, 16px 16px, 16px 16px, auto;
+    mask-composite: intersect, add, intersect;
+    animation: dot_wave 0.9s cubic-bezier(0.3, 0.1, 0.5, 1) 0.15s backwards;
+  }
+}
+
+@keyframes dot_wave {
+  from { --dot-wave: 0%; }
+}
+
+@keyframes booth_fade_in {
+  from { opacity: 0; }
+}
+
+@keyframes booth_fade_out {
+  to { opacity: 0; }
 }
 
 /* アンケートで y/n を押したとき、増えたマスと数字を跳ねさせる (弾ける「+1」は src/lib/voteBurst.ts) */
