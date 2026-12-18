@@ -257,10 +257,14 @@ body {
   animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* アンケートで y/n を押したときに出る「+1」。動かさず、パッと出てパッと消える (消すのは SurveyItemList)。
-   文字の周りを面の色で縁取り、右下に影を落としてスプライトっぽくする */
-.pixel-pop {
-  text-shadow:
-    1px 0 var(--surface), -1px 0 var(--surface), 0 1px var(--surface), 0 -1px var(--surface),
-    2px 2px 0 var(--foreground);
+/* アンケートで y/n を押したとき、増えたマスと数字を跳ねさせる (弾ける「+1」は src/lib/voteBurst.ts) */
+@keyframes meter_bump {
+  from { transform: scaleY(2.3); }
+}
+@keyframes score_bump {
+  from { transform: scale(1.5); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .meter-bump { animation: meter_bump 350ms ease-out; }
+  .score-bump { animation: score_bump 300ms ease-out; }
 }
