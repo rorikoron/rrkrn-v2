@@ -257,19 +257,10 @@ body {
   animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* アンケートで y/n を押したときに浮かぶ「+1」。ドット絵のゲームのように、カクカクと素早く跳ね上がり、少し止まって消える */
-@keyframes pixel_pop {
-  0% { transform: translate(-50%, 0); opacity: 1; }
-  40% { transform: translate(-50%, -28px); opacity: 1; }
-  100% { transform: translate(-50%, -28px); opacity: 0; }
-}
+/* アンケートで y/n を押したときに出る「+1」。動かさず、パッと出てパッと消える (消すのは SurveyItemList)。
+   文字の周りを面の色で縁取り、右下に影を落としてスプライトっぽくする */
 .pixel-pop {
-  animation: pixel_pop 500ms steps(5, end) forwards;
-  /* 文字の周りを面の色で縁取り、右下に影を落としてスプライトっぽくする */
   text-shadow:
     1px 0 var(--surface), -1px 0 var(--surface), 0 1px var(--surface), 0 -1px var(--surface),
     2px 2px 0 var(--foreground);
-}
-@media (prefers-reduced-motion: reduce) {
-  .pixel-pop { display: none; }
 }

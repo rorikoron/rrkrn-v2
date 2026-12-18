@@ -20,8 +20,8 @@ const EMPTY_STATE: SurveyItemState = { tally: { good: 0, bad: 0 }, mine: null };
 /** メーターの片側のマス数。左が bad、右が good */
 const METER_HALF = 5;
 
-/** 浮かぶ「+1」が消えるまで (globals.css の .pixel-pop と合わせる) */
-const POP_MS = 500;
+/** 「+1」を出しておく時間 */
+const POP_MS = 600;
 
 interface Pop {
     id: number;
@@ -69,7 +69,7 @@ function SurveyItem({
     const vote = (clicked: VoteChoice) => {
         const next = toggleChoice(optimistic.mine, clicked);
 
-        // 押したボタンの上に、y なら +1、n なら -1 を浮かべる。取り消しのときは出さない
+        // 押したボタンの上に、y なら +1、n なら -1 をパッと出す。取り消しのときは出さない
         if (next) {
             const pop = { id: popId.current++, on: next };
             setPops((prev) => [...prev, pop]);
@@ -129,17 +129,20 @@ function SurveyItem({
                         <span aria-hidden className="max-sm:basis-full sm:mr-auto text-muted">
                             &gt; Like it?
                         </span>
-                        {(["good", "bad"] as const).map((choice) => (
-                            <AnswerButton
-                                key={choice}
-                                keyLabel={choice === "good" ? "y" : "n"}
-                                label={choice}
-                                selected={optimistic.mine === choice}
-                                disabled={pending}
-                                pops={pops.filter((p) => p.on === choice)}
-                                onClick={() => vote(choice)}
-                            />
-                        ))}
+                        {/* y と n は離れないようにまとめ、入りきらないときは一緒に次の行へ送る */}
+                        <span className="flex gap-1.5">
+                            {(["good", "bad"] as const).map((choice) => (
+                                <AnswerButton
+                                    key={choice}
+                                    keyLabel={choice === "good" ? "y" : "n"}
+                                    label={choice}
+                                    selected={optimistic.mine === choice}
+                                    disabled={pending}
+                                    pops={pops.filter((p) => p.on === choice)}
+                                    onClick={() => vote(choice)}
+                                />
+                            ))}
+                        </span>
                     </div>
                     <p aria-live="polite" className="font-mono text-xs text-primary-ink font-bold mt-1 empty:hidden">
                         {error && `! ${error}`}
@@ -229,14 +232,13 @@ function AnswerButton({
             >
                 {keyLabel}
             </button>
-            {/* 押したときに浮かぶ「+1」。読み上げはメーターの数字に任せる */}
+            {/* 押したときに出る「+1」。読み上げはメーターの数字に任せる */}
             {pops.map((pop) => (
                 <span
                     key={pop.id}
                     aria-hidden
                     className={clsx(
-                        // ボタンの上端から飛び出し、上へ消えていく
-                        "pixel-pop pointer-events-none absolute z-10 left-1/2 -top-3 font-mono font-bold text-base leading-none",
+                        "pixel-pop pointer-events-none absolute z-10 left-1/2 -translate-x-1/2 -top-4 font-mono font-bold text-base leading-none",
                         pop.on === "good" ? "text-good-ink" : "text-bad-ink"
                     )}
                 >
