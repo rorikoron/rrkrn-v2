@@ -31,6 +31,12 @@
   --category-software: #6fb8a6;
   --category-shader: #8a9cf0;
   --category-goods: #c792d8;
+
+  /* アンケートのスコア。good は緑、bad は赤。塗りに使い、文字には *-ink を使う (面の上で 4.5:1 以上) */
+  --good: #5cb878;
+  --good-ink: #1b6e38;
+  --bad: #e5534b;
+  --bad-ink: #b3261e;
 }
 
 /* ダークテーマ。:root のトークンを全部上書きする。
@@ -51,6 +57,11 @@
 
   --accent: #ffca44;
   --accent-ink: #ffca44;
+
+  --good: #4fae6c;
+  --good-ink: #7ed99a;
+  --bad: #e0605a;
+  --bad-ink: #ff8a80;
 
   color-scheme: dark;
 }
@@ -81,6 +92,11 @@
   --color-category-software: var(--category-software);
   --color-category-shader: var(--category-shader);
   --color-category-goods: var(--category-goods);
+
+  --color-good: var(--good);
+  --color-good-ink: var(--good-ink);
+  --color-bad: var(--bad);
+  --color-bad-ink: var(--bad-ink);
 }
 
 /* 方眼紙のようなドットの背景。色は文字色を薄めたもの */
@@ -239,4 +255,21 @@ body {
 ::view-transition-group(.booth-item) {
   animation-duration: 0.45s;
   animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* アンケートで y/n を押したときに浮かぶ「+1」。ドット絵のゲームのように、カクカクと上がって消える */
+@keyframes pixel_pop {
+  0% { transform: translate(-50%, 0); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(-50%, -20px); opacity: 0; }
+}
+.pixel-pop {
+  animation: pixel_pop 700ms steps(7, end) forwards;
+  /* 文字の周りを面の色で縁取り、右下に影を落としてスプライトっぽくする */
+  text-shadow:
+    1px 0 var(--surface), -1px 0 var(--surface), 0 1px var(--surface), 0 -1px var(--surface),
+    2px 2px 0 var(--foreground);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pixel-pop { display: none; }
 }

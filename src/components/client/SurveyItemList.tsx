@@ -1,15 +1,33 @@
 "use client";
 import clsx from "clsx";
 import Image from "next/image";
-import { useOptimistic, useState, useTransition } from "react";
+import { useOptimistic, useRef, useState, useTransition } from "react";
 import { castVote } from "@/app/survey/actions";
 import type { Souvenir } from "@/data/souvenirs";
-import { applyVote, SurveyItemState, toggleChoice, type Tally, type VoteChoice } from "@/lib/survey";
+import {
+    applyVote,
+    formatSigned,
+    score,
+    scoreDelta,
+    SurveyItemState,
+    toggleChoice,
+    type Tally,
+    type VoteChoice,
+} from "@/lib/survey";
 
 const EMPTY_STATE: SurveyItemState = { tally: { good: 0, bad: 0 }, mine: null };
 
-/** メーターのマス数 */
-const METER_CELLS = 10;
+/** メーターの片側のマス数。左が bad、右が good */
+const METER_HALF = 5;
+
+/** 浮かぶ「+1」が消えるまで (globals.css の .pixel-pop と合わせる) */
+const POP_MS = 700;
+
+interface Pop {
+    id: number;
+    on: VoteChoice;
+    delta: number;
+}
 
 export default function SurveyItemList({
     items,
@@ -46,9 +64,17 @@ function SurveyItem({
     const [optimistic, setOptimistic] = useOptimistic(state, applyVote);
     const [pending, startTransition] = useTransition();
     const [error, setError] = useState<string | null>(null);
+    const [pops, setPops] = useState<Pop[]>([]);
+    const popId = useRef(0);
 
     const vote = (clicked: VoteChoice) => {
         const next = toggleChoice(optimistic.mine, clicked);
+
+        // 押したボタンの上に、スコアの増減を浮かべる
+        const pop = { id: popId.current++, on: clicked, delta: scoreDelta(optimistic.mine, next) };
+        setPops((prev) => [...prev, pop]);
+        setTimeout(() => setPops((prev) => prev.filter((p) => p.id !== pop.id)), POP_MS);
+
         setError(null);
         startTransition(async () => {
             setOptimistic(next);
@@ -96,26 +122,23 @@ function SurveyItem({
                     {/* ターミナルの問いかけ風。y/n で答える。狭い画面では問いかけを1行に置き、ボタンをその下に並べる */}
                     <div
                         role="group"
-                        aria-label={`${item.name}はどうだった？`}
+                        aria-label={`${item.name}、Like it?`}
                         className="font-mono flex flex-wrap items-center gap-1.5 mt-3 text-sm"
                     >
                         <span aria-hidden className="max-sm:basis-full sm:mr-auto text-muted">
-                            &gt; どうだった？
+                            &gt; Like it?
                         </span>
-                        <AnswerButton
-                            keyLabel="y"
-                            label="good"
-                            selected={optimistic.mine === "good"}
-                            disabled={pending}
-                            onClick={() => vote("good")}
-                        />
-                        <AnswerButton
-                            keyLabel="n"
-                            label="bad"
-                            selected={optimistic.mine === "bad"}
-                            disabled={pending}
-                            onClick={() => vote("bad")}
-                        />
+                        {(["good", "bad"] as const).map((choice) => (
+                            <AnswerButton
+                                key={choice}
+                                keyLabel={choice === "good" ? "y" : "n"}
+                                label={choice}
+                                selected={optimistic.mine === choice}
+                                disabled={pending}
+                                pops={pops.filter((p) => p.on === choice)}
+                                onClick={() => vote(choice)}
+                            />
+                        ))}
                     </div>
                     <p aria-live="polite" className="font-mono text-xs text-primary-ink font-bold mt-1 empty:hidden">
                         {error && `! ${error}`}
@@ -126,37 +149,53 @@ function SurveyItem({
     );
 }
 
-/** good / bad の数を、10マスのメーターで並べる */
+/**
+ * スコア (good - bad) のメーター。真ん中が 0 で、プラスなら右へ緑、マイナスなら左へ赤が伸びる。
+ * 伸びる長さは票全体に対するスコアの割合
+ */
 function Meter({ tally }: { tally: Tally }) {
     const total = tally.good + tally.bad;
-    const rows: { label: string; count: number; filled: string }[] = [
-        { label: "good", count: tally.good, filled: "bg-primary-strong" },
-        { label: "bad", count: tally.bad, filled: "bg-muted" },
-    ];
+    const value = score(tally);
+    const cells =
+        total === 0 || value === 0
+            ? 0
+            : Math.max(1, Math.round((Math.abs(value) / total) * METER_HALF));
+
+    const cell = (filled: boolean, color: string, key: string) => (
+        <span
+            key={key}
+            className={clsx("h-2 flex-1 rounded-[1px] transition-colors", filled ? color : "bg-primary-wash")}
+        />
+    );
 
     return (
-        <dl className="font-mono text-xs mt-4 grid grid-cols-[auto_1fr_auto] items-center gap-x-2 gap-y-1">
-            {rows.map(({ label, count, filled }) => {
-                const cells = total === 0 ? 0 : Math.round((count / total) * METER_CELLS);
-                return (
-                    <div key={label} className="contents">
-                        <dt className="text-muted">{label}</dt>
-                        <dd aria-hidden className="flex gap-[2px]">
-                            {Array.from({ length: METER_CELLS }, (_, i) => (
-                                <span
-                                    key={i}
-                                    className={clsx(
-                                        "h-2 flex-1 rounded-[1px] transition-colors",
-                                        i < cells ? filled : "bg-primary-wash"
-                                    )}
-                                />
-                            ))}
-                        </dd>
-                        <dd className="tabular-nums text-right">{count}</dd>
-                    </div>
-                );
-            })}
-        </dl>
+        <div className="font-mono text-xs mt-4 flex items-center gap-2">
+            <span className="text-muted">score</span>
+            <span aria-hidden className="flex-1 flex items-center gap-[2px]">
+                {/* 左半分 (bad)。真ん中寄りから埋める */}
+                {Array.from({ length: METER_HALF }, (_, i) =>
+                    cell(value < 0 && i >= METER_HALF - cells, "bg-bad", `l${i}`)
+                )}
+                {/* 0 の目盛り */}
+                <span className="w-[2px] h-3 bg-foreground/60 mx-[1px]" />
+                {Array.from({ length: METER_HALF }, (_, i) =>
+                    cell(value > 0 && i < cells, "bg-good", `r${i}`)
+                )}
+            </span>
+            <span
+                className={clsx(
+                    "tabular-nums text-right min-w-[3ch] font-bold",
+                    value > 0 ? "text-good-ink" : value < 0 ? "text-bad-ink" : "text-muted"
+                )}
+            >
+                <span className="sr-only">スコア </span>
+                {formatSigned(value)}
+                <span className="sr-only">
+                    {" "}
+                    (good {tally.good}、bad {tally.bad})
+                </span>
+            </span>
+        </div>
     );
 }
 
@@ -165,30 +204,48 @@ function AnswerButton({
     label,
     selected,
     disabled,
+    pops,
     onClick,
 }: {
     keyLabel: string;
     label: string;
     selected: boolean;
     disabled: boolean;
+    pops: Pop[];
     onClick: () => void;
 }) {
     return (
-        <button
-            type="button"
-            aria-label={label}
-            aria-pressed={selected}
-            disabled={disabled}
-            onClick={onClick}
-            className={clsx(
-                "shrink-0 size-8 grid place-items-center border-2 cursor-pointer transition-colors",
-                selected
-                    ? "bg-foreground text-surface border-foreground font-bold"
-                    : "border-foreground hover:bg-primary",
-                "disabled:cursor-wait"
-            )}
-        >
-            {keyLabel}
-        </button>
+        <span className="relative shrink-0">
+            <button
+                type="button"
+                aria-label={label}
+                aria-pressed={selected}
+                disabled={disabled}
+                onClick={onClick}
+                className={clsx(
+                    "size-8 grid place-items-center border-2 cursor-pointer transition-colors",
+                    selected
+                        ? "bg-foreground text-surface border-foreground font-bold"
+                        : "border-foreground hover:bg-primary",
+                    "disabled:cursor-wait"
+                )}
+            >
+                {keyLabel}
+            </button>
+            {/* 押したときに浮かぶ「+1」。読み上げはメーターの数字に任せる */}
+            {pops.map((pop) => (
+                <span
+                    key={pop.id}
+                    aria-hidden
+                    className={clsx(
+                        // ボタンの上端から飛び出し、上へ消えていく
+                        "pixel-pop pointer-events-none absolute z-10 left-1/2 -top-3 font-mono font-bold text-base leading-none",
+                        pop.delta > 0 ? "text-good-ink" : pop.delta < 0 ? "text-bad-ink" : "text-muted"
+                    )}
+                >
+                    {formatSigned(pop.delta)}
+                </span>
+            ))}
+        </span>
     );
 }
