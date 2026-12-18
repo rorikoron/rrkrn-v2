@@ -8,11 +8,11 @@ import {
     applyVote,
     formatSigned,
     score,
-    scoreDelta,
     SurveyItemState,
     toggleChoice,
     type Tally,
     type VoteChoice,
+    voteValue,
 } from "@/lib/survey";
 
 const EMPTY_STATE: SurveyItemState = { tally: { good: 0, bad: 0 }, mine: null };
@@ -21,12 +21,11 @@ const EMPTY_STATE: SurveyItemState = { tally: { good: 0, bad: 0 }, mine: null };
 const METER_HALF = 5;
 
 /** 浮かぶ「+1」が消えるまで (globals.css の .pixel-pop と合わせる) */
-const POP_MS = 700;
+const POP_MS = 500;
 
 interface Pop {
     id: number;
     on: VoteChoice;
-    delta: number;
 }
 
 export default function SurveyItemList({
@@ -70,10 +69,12 @@ function SurveyItem({
     const vote = (clicked: VoteChoice) => {
         const next = toggleChoice(optimistic.mine, clicked);
 
-        // 押したボタンの上に、スコアの増減を浮かべる
-        const pop = { id: popId.current++, on: clicked, delta: scoreDelta(optimistic.mine, next) };
-        setPops((prev) => [...prev, pop]);
-        setTimeout(() => setPops((prev) => prev.filter((p) => p.id !== pop.id)), POP_MS);
+        // 押したボタンの上に、y なら +1、n なら -1 を浮かべる。取り消しのときは出さない
+        if (next) {
+            const pop = { id: popId.current++, on: next };
+            setPops((prev) => [...prev, pop]);
+            setTimeout(() => setPops((prev) => prev.filter((p) => p.id !== pop.id)), POP_MS);
+        }
 
         setError(null);
         startTransition(async () => {
@@ -236,10 +237,10 @@ function AnswerButton({
                     className={clsx(
                         // ボタンの上端から飛び出し、上へ消えていく
                         "pixel-pop pointer-events-none absolute z-10 left-1/2 -top-3 font-mono font-bold text-base leading-none",
-                        pop.delta > 0 ? "text-good-ink" : pop.delta < 0 ? "text-bad-ink" : "text-muted"
+                        pop.on === "good" ? "text-good-ink" : "text-bad-ink"
                     )}
                 >
-                    {formatSigned(pop.delta)}
+                    {formatSigned(voteValue(pop.on))}
                 </span>
             ))}
         </span>

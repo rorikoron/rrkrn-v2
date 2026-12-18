@@ -56,12 +56,6 @@ export function score({ good, bad }: Tally): number {
     return good - bad;
 }
 
-/** 自分の票を prev から next に変えたときに、スコアがいくつ動くか (押したときに浮かぶ「+1」の数) */
-export function scoreDelta(prev: VoteChoice | null, next: VoteChoice | null): number {
-    const value = (choice: VoteChoice | null) => (choice ? voteValue(choice) : 0);
-    return value(next) - value(prev);
-}
-
 /** "+3" / "-2" / "±0" */
 export function formatSigned(n: number): string {
     return n > 0 ? `+${n}` : n < 0 ? `${n}` : "±0";

@@ -4,7 +4,6 @@ import {
     formatSigned,
     parseChoice,
     score,
-    scoreDelta,
     toggleChoice,
     voteValue,
 } from "./survey";
@@ -60,15 +59,6 @@ describe("survey", () => {
     it("scores good as +1 and bad as -1", () => {
         expect(score({ good: 4, bad: 1 })).toBe(3);
         expect(score({ good: 1, bad: 3 })).toBe(-2);
-    });
-
-    it("reports how much one vote change moves the score", () => {
-        expect(scoreDelta(null, "good")).toBe(1);
-        expect(scoreDelta(null, "bad")).toBe(-1);
-        expect(scoreDelta("good", null)).toBe(-1);
-        expect(scoreDelta("bad", null)).toBe(1);
-        expect(scoreDelta("good", "bad")).toBe(-2);
-        expect(scoreDelta("bad", "good")).toBe(2);
     });
 
     it("formats signed numbers", () => {

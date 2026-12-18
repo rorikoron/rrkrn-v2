@@ -257,14 +257,14 @@ body {
   animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* アンケートで y/n を押したときに浮かぶ「+1」。ドット絵のゲームのように、カクカクと上がって消える */
+/* アンケートで y/n を押したときに浮かぶ「+1」。ドット絵のゲームのように、カクカクと素早く跳ね上がり、少し止まって消える */
 @keyframes pixel_pop {
   0% { transform: translate(-50%, 0); opacity: 1; }
-  70% { opacity: 1; }
-  100% { transform: translate(-50%, -20px); opacity: 0; }
+  40% { transform: translate(-50%, -28px); opacity: 1; }
+  100% { transform: translate(-50%, -28px); opacity: 0; }
 }
 .pixel-pop {
-  animation: pixel_pop 700ms steps(7, end) forwards;
+  animation: pixel_pop 500ms steps(5, end) forwards;
   /* 文字の周りを面の色で縁取り、右下に影を落としてスプライトっぽくする */
   text-shadow:
     1px 0 var(--surface), -1px 0 var(--surface), 0 1px var(--surface), 0 -1px var(--surface),
