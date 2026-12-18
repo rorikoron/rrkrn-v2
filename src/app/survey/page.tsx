@@ -24,7 +24,7 @@ export default async function Survey() {
                     )}
                 >
                     <span className="block">お土産、どうだった？</span>
-                    <span className="block">1つのお土産に1人1票。もう一度押すと取り消せます</span>
+                    <span className="block">y か n で答えてね。1つにつき1人1票、押し直すと取り消せます</span>
                 </p>
             </div>
 

@@ -1,4 +1,4 @@
-import { applyVote, choiceFromValue, goodRatio, parseChoice, toggleChoice, voteValue } from "./survey";
+import { applyVote, choiceFromValue, parseChoice, toggleChoice, voteValue } from "./survey";
 
 describe("survey", () => {
     it("adds a first vote", () => {
@@ -46,10 +46,5 @@ describe("survey", () => {
         expect(choiceFromValue(voteValue("good"))).toBe("good");
         expect(choiceFromValue(voteValue("bad"))).toBe("bad");
         expect(choiceFromValue(0)).toBeNull();
-    });
-
-    it("computes the good ratio", () => {
-        expect(goodRatio({ good: 0, bad: 0 })).toBeNull();
-        expect(goodRatio({ good: 2, bad: 1 })).toBe(67);
     });
 });

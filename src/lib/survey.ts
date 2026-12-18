@@ -50,9 +50,3 @@ export function applyVote(state: SurveyItemState, next: VoteChoice | null): Surv
     if (next) tally[next] += 1;
     return { tally, mine: next };
 }
-
-/** good の割合 (0〜100)。票が無ければ null */
-export function goodRatio({ good, bad }: Tally): number | null {
-    const total = good + bad;
-    return total === 0 ? null : Math.round((good / total) * 100);
-}
