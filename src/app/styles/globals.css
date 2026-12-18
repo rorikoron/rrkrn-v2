@@ -99,6 +99,13 @@
   --color-bad-ink: var(--bad-ink);
 }
 
+/* サイドバーは固定表示でスクロールさせないので、画面の高さに合わせて余白を詰めて収める。
+   後に書いたものほど優先される */
+@custom-variant short (@media (max-height: 799px));
+@custom-variant tight (@media (max-height: 640px));
+/* 横向きのスマホ */
+@custom-variant tiny (@media (max-height: 479px));
+
 /* 方眼紙のようなドットの背景。色は文字色を薄めたもの */
 @utility dot-grid {
   background-image: radial-gradient(

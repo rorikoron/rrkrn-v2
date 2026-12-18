@@ -39,9 +39,9 @@ export default function HeaderList({ links }: { links: LinksInterface[] }) {
 
     return (
         <div className="flex flex-col">
-            <BashWindow command="cd" className="ml-8 mr-6 ">
+            <BashWindow command="cd" className="ml-8 mr-6 short:py-2">
                 <nav aria-label="サイト内">
-                    <ul className="flex flex-col text-xl text-muted py-4 gap-1 overflow-hidden">
+                    <ul className="flex flex-col text-xl text-muted py-4 gap-1 short:py-2 short:gap-0 tight:py-0 overflow-hidden">
                         {links.map(({ name, href }) => {
                             const isCurrent = current?.name === name;
                             return (
@@ -61,7 +61,7 @@ export default function HeaderList({ links }: { links: LinksInterface[] }) {
                                         onFocus={() => setHoveredLink(name)}
                                         onBlur={() => setHoveredLink(null)}
                                         className={clsx(
-                                            "pl-8 py-1.5 block transform-gpu origin-left",
+                                            "pl-8 py-1.5 tight:py-1 block transform-gpu origin-left",
                                             "hover:scale-140",
                                             isCurrent && "font-bold"
                                         )}
@@ -76,7 +76,7 @@ export default function HeaderList({ links }: { links: LinksInterface[] }) {
                 </nav>
             </BashWindow>
             <BashWindow
-                className="ml-16 -top-4 pr-2 mr-8"
+                className="ml-16 -top-4 tight:-top-1.5 pr-2 mr-8 short:py-4 short:mr-2 tight:pl-4 tiny:hidden"
                 command="cat"
                 isCustomCommand
                 title={<span>&gt; Explain:</span>}

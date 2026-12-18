@@ -41,6 +41,11 @@ describe("SurveyItemList", () => {
         act(async () => container.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!.click());
     const bursts = () => (playVoteBurst as jest.Mock).mock.calls.map(([, choice]) => choice);
 
+    it("puts n on the left and y on the right, matching the meter", () => {
+        const keys = [...container.querySelectorAll("button")].map((b) => b.textContent);
+        expect(keys).toEqual(["n", "y"]);
+    });
+
     it("bursts for y and for n, including when switching", async () => {
         await press("good");
         await press("bad");

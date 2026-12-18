@@ -31,8 +31,10 @@ export default function Header() {
         <>
             <header
                 className={clsx(
-                    `h-dvh px-2 py-12 z-12 bg-surface border-r-2 border-primary/60 text-foreground tracking-widest flex flex-col fixed w-[330px] lg:w-auto! lg:relative transition-all ease-in`,
-                    isOpen ? "left-0" : "-left-[330px] lg:left-0"
+                    `h-dvh px-2 py-12 short:py-6 tight:py-4 z-12 bg-surface border-r-2 border-primary/60 text-foreground tracking-widest flex flex-col fixed lg:w-auto! lg:relative transition-all ease-in`,
+                    // 幅の狭い端末でも、外側に付く開閉ボタンの分を残す
+                    "[--sidebar-w:min(330px,calc(100dvw-48px))] w-(--sidebar-w)",
+                    isOpen ? "left-0" : "-left-(--sidebar-w) lg:left-0"
                 )}
             >
                 {/* 中身。lg 未満で閉じている間は画面外にあるので invisible にして、
@@ -46,7 +48,7 @@ export default function Header() {
                     )}
                 >
                     <BashWindow
-                        className={"ml-4 lg:ml-6 lg:mr-6 mb-20"}
+                        className={"ml-4 lg:ml-6 lg:mr-6 mb-20 short:mb-8 tight:mb-5 tight:py-3 tiny:hidden"}
                         command="pwd"
                         title={<HeaderTitle />}
                         isUserActive
@@ -54,7 +56,8 @@ export default function Header() {
 
                     <HeaderList links={links} />
 
-                    <div className="mt-auto ml-4">
+                    {/* 高さが足りないときは Explain の左の空きに置く */}
+                    <div className="mt-auto ml-4 tight:absolute tight:left-2 tight:bottom-4 tight:ml-0">
                         <ThemeToggleButton />
                     </div>
                 </div>

@@ -118,9 +118,10 @@ function SurveyItem({
                         <span aria-hidden className="max-sm:basis-full sm:mr-auto text-muted">
                             &gt; Like it?
                         </span>
-                        {/* y と n は離れないようにまとめ、入りきらないときは一緒に次の行へ送る */}
+                        {/* メーターの向き (左が bad、右が good) にそろえて n、y の順。
+                            離れないようにまとめ、入りきらないときは一緒に次の行へ送る */}
                         <span className="flex gap-1.5">
-                            {(["good", "bad"] as const).map((choice) => (
+                            {(["bad", "good"] as const).map((choice) => (
                                 <AnswerButton
                                     key={choice}
                                     keyLabel={choice === "good" ? "y" : "n"}
