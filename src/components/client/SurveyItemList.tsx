@@ -151,15 +151,11 @@ function SurveyItem({
 
 /**
  * スコア (good - bad) のメーター。真ん中が 0 で、プラスなら右へ緑、マイナスなら左へ赤が伸びる。
- * 伸びる長さは票全体に対するスコアの割合
+ * スコア 1 につき 1 マス。マスが足りない分は端で止め、正確な値は横の数字で見せる
  */
 function Meter({ tally }: { tally: Tally }) {
-    const total = tally.good + tally.bad;
     const value = score(tally);
-    const cells =
-        total === 0 || value === 0
-            ? 0
-            : Math.max(1, Math.round((Math.abs(value) / total) * METER_HALF));
+    const cells = Math.min(Math.abs(value), METER_HALF);
 
     const cell = (filled: boolean, color: string, key: string) => (
         <span
